@@ -1,0 +1,322 @@
+
+======================================================================
+PART 1 - Modelling the park's people
+======================================================================
+Two staff members (the second uses the defaulted role constructor):
+  Staff[ID=9001 | name=Mia Chen | role=Attendant]
+  Staff[ID=9002 | name=Noah Patel | role=Safety Inspector]
+
+Five visitors, printed with all of their details:
+  Visitor[ID=1001 | name=Ann Lee | age=34]
+  Visitor[ID=1002 | name=Ben Carter | age=12]
+  Visitor[ID=1003 | name=Chloe Ng | age=67]
+  Visitor[ID=1004 | name=Dev Shah | age=25]
+  Visitor[ID=1005 | name=Ella Brooks | age=8]
+
+The same visitors ordered by age:
+  Visitor[ID=1005 | name=Ella Brooks | age=8]
+  Visitor[ID=1002 | name=Ben Carter | age=12]
+  Visitor[ID=1004 | name=Dev Shah | age=25]
+  Visitor[ID=1001 | name=Ann Lee | age=34]
+  Visitor[ID=1003 | name=Chloe Ng | age=67]
+
+A second object with ID 1001 is the same person: true (equals matches on ID).
+A different person of the same age is not the same visitor: equals returns false (same age, different ID).
+Invalid visitor rejected at construction: Person ID must contain digits only (was: 10A).
+
+======================================================================
+PART 2 - Modelling the park's attractions and their capabilities
+======================================================================
+A ride, a show and a toilet:
+  Ride[R1 | Thunder Coaster | seats/cycle=4 | operator=none | waiting=0 | served=0 | cycles=0]
+  Show[S1 | Dolphin Show | seats/cycle=6 | operator=none | waiting=0 | served=0 | cycles=0]
+  Toilet[T1 | Main Plaza Toilet | underInspection=false]
+
+Assigning, removing and re-assigning an operator:
+[R1] operator assigned: 9001 Mia Chen (Attendant).
+[R1] operator removed: 9001 Mia Chen.
+[R1] operator assigned: 9001 Mia Chen (Attendant).
+
+A ride inspected in one call, recording the outcome:
+[Inspection] Staff 9002 Noah Patel (Safety Inspector) starts inspecting R1 Thunder Coaster.
+[Inspection] R1 Thunder Coaster is now CLOSED for inspection (inspector: 9002 Noah Patel).
+[Inspection] R1 Thunder Coaster inspection recorded as PASSED - RESTRAINTS AND BRAKES CHECKED; the object is REOPENED.
+[Inspection] outcome recorded: R1 Thunder Coaster: last inspection PASSED - RESTRAINTS AND BRAKES CHECKED by 9002 Noah Patel.
+
+The same ride during an inspection that is still running:
+[Inspection] R1 Thunder Coaster is now CLOSED for inspection (inspector: 9002 Noah Patel).
+  is the ride closed for inspection? true
+[R1] cycle refused: the attraction is closed for inspection.
+[Inspection] R1 Thunder Coaster inspection recorded as PASSED AFTER RE-CHECK; the object is REOPENED.
+
+A toilet inspected through exactly the same staff method:
+[Inspection] Staff 9002 Noah Patel (Safety Inspector) starts inspecting T1 Main Plaza Toilet.
+[Inspection] T1 Main Plaza Toilet is now CLOSED for inspection (inspector: 9002 Noah Patel).
+[Inspection] T1 Main Plaza Toilet inspection recorded as PASSED - CLEANED AND SIGNED OFF; the object is REOPENED.
+[Inspection] outcome recorded: T1 Main Plaza Toilet: last inspection PASSED - CLEANED AND SIGNED OFF by 9002 Noah Patel.
+
+Last inspection summaries:
+  R1 Thunder Coaster: last inspection PASSED AFTER RE-CHECK by 9002 Noah Patel
+  T1 Main Plaza Toilet: last inspection PASSED - CLEANED AND SIGNED OFF by 9002 Noah Patel
+
+A show is not Inspectable, so the compiler rejects inspecting one:
+  Show S1 has no inspection contract, by design.
+
+======================================================================
+PART 3 - The waiting line
+======================================================================
+Four visitors join the line in this order:
+[R1] 1001 Ann Lee joined the line (waiting: 1).
+[R1] 1002 Ben Carter joined the line (waiting: 2).
+[R1] 1003 Chloe Ng joined the line (waiting: 3).
+[R1] 1004 Dev Shah joined the line (waiting: 4).
+
+[R1] waiting line (4 visitor(s), arrival order):
+    1. Visitor[ID=1001 | name=Ann Lee | age=34]
+    2. Visitor[ID=1002 | name=Ben Carter | age=12]
+    3. Visitor[ID=1003 | name=Chloe Ng | age=67]
+    4. Visitor[ID=1004 | name=Dev Shah | age=25]
+
+The visitor who arrived first is served first:
+[R1] serving next in line: 1001 Ann Lee (waiting: 3).
+  returned by serveNextVisitor(): Visitor[ID=1001 | name=Ann Lee | age=34]
+
+[R1] waiting line (3 visitor(s), arrival order):
+    1. Visitor[ID=1002 | name=Ben Carter | age=12]
+    2. Visitor[ID=1003 | name=Chloe Ng | age=67]
+    3. Visitor[ID=1004 | name=Dev Shah | age=25]
+
+Serving the rest, then one more time on an empty line:
+[R1] serving next in line: 1002 Ben Carter (waiting: 2).
+[R1] serving next in line: 1003 Chloe Ng (waiting: 1).
+[R1] serving next in line: 1004 Dev Shah (waiting: 0).
+[R1] cannot serve the next visitor: the line is empty.
+
+[R1] waiting line (0 visitor(s), arrival order):
+    (empty)
+
+======================================================================
+PART 4 - The visit history
+======================================================================
+Recording five visits, where 1001 rode twice:
+[R1] recorded in history: 1001 Ann Lee (records: 1).
+[R1] recorded in history: 1002 Ben Carter (records: 2).
+[R1] recorded in history: 1003 Chloe Ng (records: 3).
+[R1] recorded in history: 1004 Dev Shah (records: 4).
+[R1] recorded in history: 1001 Ann Lee (records: 5).
+
+[R1] visit history (5 record(s), service order):
+    Visitor[ID=1001 | name=Ann Lee | age=34]
+    Visitor[ID=1002 | name=Ben Carter | age=12]
+    Visitor[ID=1003 | name=Chloe Ng | age=67]
+    Visitor[ID=1004 | name=Dev Shah | age=25]
+    Visitor[ID=1001 | name=Ann Lee | age=34]
+
+Membership is decided by identity, so a freshly built object works:
+  has 1003 visited? true
+  has 1005 visited? false
+  records in the history: 5 (Ann appears twice because she rode twice)
+
+[R1] history ordered by age (5 record(s)):
+    Visitor[ID=1002 | name=Ben Carter | age=12]
+    Visitor[ID=1004 | name=Dev Shah | age=25]
+    Visitor[ID=1001 | name=Ann Lee | age=34]
+    Visitor[ID=1001 | name=Ann Lee | age=34]
+    Visitor[ID=1003 | name=Chloe Ng | age=67]
+
+[R1] history ordered by name, then age (5 record(s)):
+    Visitor[ID=1001 | name=Ann Lee | age=34]
+    Visitor[ID=1001 | name=Ann Lee | age=34]
+    Visitor[ID=1002 | name=Ben Carter | age=12]
+    Visitor[ID=1003 | name=Chloe Ng | age=67]
+    Visitor[ID=1004 | name=Dev Shah | age=25]
+
+The history itself is still in service order after both sorts:
+[R1] visit history (5 record(s), service order):
+    Visitor[ID=1001 | name=Ann Lee | age=34]
+    Visitor[ID=1002 | name=Ben Carter | age=12]
+    Visitor[ID=1003 | name=Chloe Ng | age=67]
+    Visitor[ID=1004 | name=Dev Shah | age=25]
+    Visitor[ID=1001 | name=Ann Lee | age=34]
+
+======================================================================
+PART 5 - Operating an attraction
+======================================================================
+Five visitors join the ride's line, but nobody is operating it yet:
+[R1] 201 Guest 1 joined the line (waiting: 1).
+[R1] 202 Guest 2 joined the line (waiting: 2).
+[R1] 203 Guest 3 joined the line (waiting: 3).
+[R1] 204 Guest 4 joined the line (waiting: 4).
+[R1] 205 Guest 5 joined the line (waiting: 5).
+[R1] cycle refused: no operator is assigned.
+
+Operator assigned, so the first cycle can run (3 seats per cycle):
+[R1] operator assigned: 9001 Mia Chen (Attendant).
+  waiting before: 5, cycles before: 0
+[R1] cycle 1 completed: served 3 visitor(s) -> [Visitor[ID=201 | name=Guest 1 | age=21], Visitor[ID=202 | name=Guest 2 | age=22], Visitor[ID=203 | name=Guest 3 | age=23]]
+  waiting after: 2, cycles after: 1, served so far: 3
+
+The next cycle takes the remaining two visitors:
+[R1] cycle 2 completed: served 2 visitor(s) -> [Visitor[ID=204 | name=Guest 4 | age=24], Visitor[ID=205 | name=Guest 5 | age=25]]
+
+Now the line is empty, so the ride refuses:
+[R1] cycle refused: nobody is waiting in the line.
+
+While the ride is closed for inspection it refuses as well:
+[Inspection] R1 Thunder Coaster is now CLOSED for inspection (inspector: 9002 Noah Patel).
+[R1] 206 Guest 6 joined the line (waiting: 1).
+[R1] cycle refused: the attraction is closed for inspection.
+[Inspection] R1 Thunder Coaster inspection recorded as PASSED; the object is REOPENED.
+
+[R1] waiting line (1 visitor(s), arrival order):
+    1. Visitor[ID=206 | name=Guest 6 | age=26]
+
+[R1] visit history (5 record(s), service order):
+    Visitor[ID=201 | name=Guest 1 | age=21]
+    Visitor[ID=202 | name=Guest 2 | age=22]
+    Visitor[ID=203 | name=Guest 3 | age=23]
+    Visitor[ID=204 | name=Guest 4 | age=24]
+    Visitor[ID=205 | name=Guest 5 | age=25]
+
+A show runs whether or not anybody is waiting:
+[S1] operator assigned: 9001 Mia Chen (Attendant).
+[S1] cycle 1 completed: served 0 visitor(s) - ran to an empty house, which still counts as a cycle.
+[S1] cycle 2 completed: served 0 visitor(s) - ran to an empty house, which still counts as a cycle.
+  show cycles: 2, seats served: 0
+
+Both attractions report to the shared ledger: 5 seat(s) served today.
+
+======================================================================
+PART 6 - Managing the park
+======================================================================
+Registering attractions, including one identifier already in use:
+[Park] registered ride: R1 Thunder Coaster.
+[Park] registered ride: R2 Ferris Wheel.
+[Park] registered show: S1 Dolphin Show.
+[Park] registration refused: identifier S1 is already used by Dolphin Show.
+[R1] operator assigned: 9001 Mia Chen (Attendant).
+[R2] operator assigned: 9001 Mia Chen (Attendant).
+[S1] operator assigned: 9001 Mia Chen (Attendant).
+
+Visitors join lines; Ann goes to two different attractions:
+[R1] 1001 Ann Lee joined the line (waiting: 1).
+[R1] 1002 Ben Carter joined the line (waiting: 2).
+[R1] 1003 Chloe Ng joined the line (waiting: 3).
+[R2] 1001 Ann Lee joined the line (waiting: 1).
+[R2] 1004 Dev Shah joined the line (waiting: 2).
+[S1] 1003 Chloe Ng joined the line (waiting: 1).
+
+[R1] cycle 1 completed: served 3 visitor(s) -> [Visitor[ID=1001 | name=Ann Lee | age=34], Visitor[ID=1002 | name=Ben Carter | age=12], Visitor[ID=1003 | name=Chloe Ng | age=67]]
+[R2] cycle 1 completed: served 2 visitor(s) -> [Visitor[ID=1001 | name=Ann Lee | age=34], Visitor[ID=1004 | name=Dev Shah | age=25]]
+[S1] cycle 1 completed: served 1 visitor(s) -> [Visitor[ID=1003 | name=Chloe Ng | age=67]]
+
+Ann rides the coaster a second time, which is a second seat but not a second person:
+[R1] 1001 Ann Lee joined the line (waiting: 1).
+[R1] cycle 2 completed: served 1 visitor(s) -> [Visitor[ID=1001 | name=Ann Lee | age=34]]
+
+Looking attractions up by identifier:
+[Park] lookup S1 -> Show[S1 | Dolphin Show | seats/cycle=8 | operator=9001 Mia Chen | waiting=0 | served=1 | cycles=1]
+[Park] lookup: no attraction with identifier X9.
+
+Seats served by each attraction:
+[Park] seats served by R1 (Thunder Coaster): 4 seat(s) across 2 cycle(s).
+[Park] seats served by R2 (Ferris Wheel): 2 seat(s) across 1 cycle(s).
+[Park] seats served by S1 (Dolphin Show): 1 seat(s) across 1 cycle(s).
+
+Across the whole park:
+[Park] distinct visitors served today: 4 (total seats served: 7).
+  four different people were served, one of them twice.
+
+======================================================================
+PART 7 - Backing up and restoring the park
+======================================================================
+[Park] registered ride: R1 Thunder Coaster.
+[Park] registered show: S1 Dolphin Show.
+[R1] operator assigned: 9001 Mia Chen (Attendant).
+[S1] operator assigned: 9001 Mia Chen (Attendant).
+[R1] 1001 Ann Lee joined the line (waiting: 1).
+[R1] 1002 Ben Carter joined the line (waiting: 2).
+[R1] 1003 Chloe Ng joined the line (waiting: 3).
+[R1] 1004 Dev Shah joined the line (waiting: 4).
+[R1] cycle 1 completed: served 3 visitor(s) -> [Visitor[ID=1001 | name=Ann Lee | age=34], Visitor[ID=1002 | name=Ben Carter | age=12], Visitor[ID=1003 | name=Chloe Ng | age=67]]
+[S1] 1005 Ella Brooks joined the line (waiting: 1).
+[S1] cycle 1 completed: served 1 visitor(s) -> [Visitor[ID=1005 | name=Ella Brooks | age=8]]
+The park to be saved has 2 attractions:
+  Show[S1 | Dolphin Show | seats/cycle=8 | operator=9001 Mia Chen | waiting=0 | served=1 | cycles=1]
+  Ride[R1 | Thunder Coaster | seats/cycle=3 | operator=9001 Mia Chen | waiting=1 | served=3 | cycles=1]
+
+Saving:
+[Backup] saved 2 attraction(s) to C:\Users\Lenovo\Doubao\chats\2026-12-07\new-chat\A2-YiqiaLi\park-data.txt.
+  save returned true
+
+Restoring into a brand new park object:
+[Park] registered show: S1 Dolphin Show.
+[Park] registered ride: R1 Thunder Coaster.
+[Restore] finished reading C:\Users\Lenovo\Doubao\chats\2026-12-07\new-chat\A2-YiqiaLi\park-data.txt: 2 attraction(s) restored, 0 line(s) skipped.
+  comparing the original with the restored park:
+  OK   S1 Dolphin Show: waiting 0/0, served 1/1, cycles 1/1, operator 9001 Mia Chen
+  OK   R1 Thunder Coaster: waiting 1/1, served 3/3, cycles 1/1, operator 9001 Mia Chen
+
+Loading when the backup file is simply not there:
+[Restore] no backup file at C:\Users\Lenovo\Doubao\chats\2026-12-07\new-chat\A2-YiqiaLi\no-such-backup.txt; starting with an empty park instead of failing.
+  park built anyway, with 0 attraction(s).
+
+Loading a hand-damaged file, one good record after another:
+  wrote a damaged file with 3 bad lines to C:\Users\Lenovo\Doubao\chats\2026-12-07\new-chat\A2-YiqiaLi\park-data-damaged.txt
+[Park] registered ride: R1 Thunder Coaster.
+[Restore] line 6 skipped: For input string: "not-a-number"
+[Restore] line 8 skipped: record refers to unknown attraction R9
+[Restore] line 9 skipped: QUEUE record needs 5 fields but has 3
+[Restore] finished reading C:\Users\Lenovo\Doubao\chats\2026-12-07\new-chat\A2-YiqiaLi\park-data-damaged.txt: 1 attraction(s) restored, 3 line(s) skipped.
+  the good records survived:
+    R1 Thunder Coaster -> waiting=1, served=1, cycles=2
+
+======================================================================
+PART 8 - Running the park concurrently
+======================================================================
+[Park] registered ride: R1 Thunder Coaster.
+[Park] registered ride: R2 Ferris Wheel.
+[Park] registered show: S1 Dolphin Show.
+[R1] operator assigned: 9001 Mia Chen (Attendant).
+[R2] operator assigned: 9001 Mia Chen (Attendant).
+[S1] operator assigned: 9001 Mia Chen (Attendant).
+[R1] 301 Coaster Guest 1 joined the line (waiting: 1).
+[R1] 302 Coaster Guest 2 joined the line (waiting: 2).
+[R1] 303 Coaster Guest 3 joined the line (waiting: 3).
+[R1] 304 Coaster Guest 4 joined the line (waiting: 4).
+[R1] 305 Coaster Guest 5 joined the line (waiting: 5).
+[R1] 306 Coaster Guest 6 joined the line (waiting: 6).
+[R1] 307 Coaster Guest 7 joined the line (waiting: 7).
+[R1] 308 Coaster Guest 8 joined the line (waiting: 8).
+[R1] 309 Coaster Guest 9 joined the line (waiting: 9).
+[R1] 3010 Coaster Guest 10 joined the line (waiting: 10).
+[R1] 3011 Coaster Guest 11 joined the line (waiting: 11).
+[R1] 3012 Coaster Guest 12 joined the line (waiting: 12).
+[R2] 401 Wheel Guest 1 joined the line (waiting: 1).
+[R2] 402 Wheel Guest 2 joined the line (waiting: 2).
+[R2] 403 Wheel Guest 3 joined the line (waiting: 3).
+[R2] 404 Wheel Guest 4 joined the line (waiting: 4).
+[R2] 405 Wheel Guest 5 joined the line (waiting: 5).
+[R2] 406 Wheel Guest 6 joined the line (waiting: 6).
+[R2] 407 Wheel Guest 7 joined the line (waiting: 7).
+[R2] 408 Wheel Guest 8 joined the line (waiting: 8).
+[R2] 409 Wheel Guest 9 joined the line (waiting: 9).
+Three attractions start their cycles at the same time:
+[S1] cycle 1 completed: served 0 visitor(s) - ran to an empty house, which still counts as a cycle.
+[S1] cycle 2 completed: served 0 visitor(s) - ran to an empty house, which still counts as a cycle.
+[R1] cycle 1 completed: served 3 visitor(s) -> [Visitor[ID=301 | name=Coaster Guest 1 | age=19], Visitor[ID=302 | name=Coaster Guest 2 | age=20], Visitor[ID=303 | name=Coaster Guest 3 | age=21]]
+[R2] cycle 1 completed: served 5 visitor(s) -> [Visitor[ID=401 | name=Wheel Guest 1 | age=21], Visitor[ID=402 | name=Wheel Guest 2 | age=22], Visitor[ID=403 | name=Wheel Guest 3 | age=23], Visitor[ID=404 | name=Wheel Guest 4 | age=24], Visitor[ID=405 | name=Wheel Guest 5 | age=25]]
+[R1] cycle 2 completed: served 3 visitor(s) -> [Visitor[ID=304 | name=Coaster Guest 4 | age=22], Visitor[ID=305 | name=Coaster Guest 5 | age=23], Visitor[ID=306 | name=Coaster Guest 6 | age=24]]
+[R1] cycle 3 completed: served 3 visitor(s) -> [Visitor[ID=307 | name=Coaster Guest 7 | age=25], Visitor[ID=308 | name=Coaster Guest 8 | age=26], Visitor[ID=309 | name=Coaster Guest 9 | age=27]]
+[R2] cycle 2 completed: served 4 visitor(s) -> [Visitor[ID=406 | name=Wheel Guest 6 | age=26], Visitor[ID=407 | name=Wheel Guest 7 | age=27], Visitor[ID=408 | name=Wheel Guest 8 | age=28], Visitor[ID=409 | name=Wheel Guest 9 | age=29]]
+[R2] cycle refused: nobody is waiting in the line.
+[R1] cycle 4 completed: served 3 visitor(s) -> [Visitor[ID=3010 | name=Coaster Guest 10 | age=28], Visitor[ID=3011 | name=Coaster Guest 11 | age=29], Visitor[ID=3012 | name=Coaster Guest 12 | age=30]]
+[R1] cycle refused: nobody is waiting in the line.
+
+All tasks finished. Seats reported by the tasks themselves: 21
+Seats counted in the attractions' own histories: 21
+Seats counted by the shared ledger: 21
+Different visitors served: 21
+The three numbers agree, because every service went through the one synchronised method in ParkLedger.
+
+================ END OF THE SIMULATED DAY ================
