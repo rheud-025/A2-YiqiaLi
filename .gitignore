@@ -1,0 +1,12 @@
+# Compiled output
+out/
+target/
+*.class
+
+# Runtime data produced by AssignmentTwo
+park-data*.txt
+
+# Editor files
+.idea/
+*.iml
+.vscode/
